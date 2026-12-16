@@ -5,10 +5,9 @@ import { FaCalendarCheck, FaCalendarTimes, FaUserClock } from 'react-icons/fa';
 import { TbReportSearch } from 'react-icons/tb';
 import { IoMdVideocam } from 'react-icons/io';
 import { HiBuildingOffice2 } from 'react-icons/hi2';
-import { providerImages } from '../assets/images';
+import { providerPhoto } from '../assets/images';
 import { fetchProviders, seededProviders } from '../lib/providers';
 import { useAuthUser } from '../hooks/useAuthUser';
-import defaultImage from '../assets/images/provider-example.avif';
 
 import '../Providers.css';
 
@@ -415,7 +414,7 @@ const ProvidersDirectory = () => {
           >
             <div className="w-full aspect-[5/6] max-w-[300px] mx-auto overflow-hidden rounded-lg mb-2">
               <img
-                src={providerImages[t.name] ?? defaultImage}
+                src={providerPhoto(t)}
                 alt={t.name}
                 className="w-[275px] h-[325px] rounded-2xl object-cover shadow-sm"
               />

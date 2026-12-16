@@ -5,6 +5,7 @@ import Header from './components/Header';
 import Home from './Home';
 const ProviderProfile = lazy(() => import('./pages/ProviderProfile'));
 const ProviderDirectory = lazy(() => import('./pages/ProviderDirectory'));
+const FindMyMatch = lazy(() => import('./pages/FindMyMatch'));
 const JobBoard = lazy(() => import('./pages/join-our-team/index'));
 const GeneralistTherapistJob = lazy(() => import('./pages/join-our-team/generalist-therapist'));
 const LGBTQTherapistJob = lazy(() => import('./pages/join-our-team/lgbtq-therapist'));
@@ -82,6 +83,7 @@ function App() {
 
         <Route path="/providers" element={<ProviderDirectory />} />
         <Route path="/providers/:slug" element={<ProviderProfile />} />
+        <Route path="/find-my-match" element={<FindMyMatch />} />
 
         <Route path="/services/autism-adhd-assessments" element={<AssessmentsPage />} />
 

@@ -14,10 +14,10 @@ import { storage } from "./firebase";
 //   3. Normalises format, so we are not serving 8MB PNGs.
 
 const MAX_WIDTH = 1600;
-const MAX_SOURCE_BYTES = 25 * 1024 * 1024; // reject before decoding something absurd
+export const MAX_SOURCE_BYTES = 25 * 1024 * 1024; // reject before decoding something absurd
 const QUALITY = 0.82;
 
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"];
+export const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"];
 
 function slugifyFilename(name) {
   return name
@@ -28,7 +28,7 @@ function slugifyFilename(name) {
     .slice(0, 40) || "image";
 }
 
-async function encode(canvas) {
+export async function encode(canvas) {
   // WebP is far smaller at equivalent quality and is universally supported now,
   // but fall back to JPEG if the browser refuses to produce it.
   const webp = await new Promise((resolve) =>

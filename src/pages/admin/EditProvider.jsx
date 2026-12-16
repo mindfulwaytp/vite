@@ -5,7 +5,10 @@ import { deleteDoc, doc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { useAuthUser } from "../../hooks/useAuthUser";
 import { AVAILABILITY_OPTIONS, fetchProviders } from "../../lib/providers";
+import { POPULATIONS } from "../../lib/populations";
 import SEO from "../../components/SEO";
+import ProviderPhotoEditor from "../../components/admin/ProviderPhotoEditor";
+import { providerPhoto } from "../../assets/images";
 
 const TEXT_FIELDS = ["license", "pronouns", "acceptingClients", "psychologyTodayLink", "bioIntro", "bioBody"];
 
@@ -16,6 +19,12 @@ const LIST_FIELDS = [
   { key: "services", label: "Services" },
   { key: "insurance", label: "Insurance" },
   { key: "gender", label: "Gender", hint: "Used by the directory's gender filter." },
+  {
+    key: "populations",
+    label: "Ages seen",
+    hint: "Used by Find my match. Couples and families go under Services.",
+    fixedOptions: Object.values(POPULATIONS),
+  },
   {
     key: "topSpecialties",
     label: "Top specialties",
@@ -46,7 +55,9 @@ function storedValues(form) {
 
 function ListField({ field, options, selected, onChange }) {
   const [draft, setDraft] = useState("");
-  const choices = [...new Set([...options, ...selected])].sort((a, b) => a.localeCompare(b));
+  const choices = field.fixedOptions
+    ? [...new Set([...field.fixedOptions, ...selected])]
+    : [...new Set([...options, ...selected])].sort((a, b) => a.localeCompare(b));
 
   function toggle(value) {
     onChange(selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value]);
@@ -83,6 +94,7 @@ function ListField({ field, options, selected, onChange }) {
           );
         })}
       </div>
+      {!field.fixedOptions && (
       <div className="flex gap-2 mt-3">
         <label className="sr-only" htmlFor={`add-${field.key}`}>
           Add to {field.label}
@@ -109,6 +121,7 @@ function ListField({ field, options, selected, onChange }) {
           Add
         </button>
       </div>
+      )}
     </fieldset>
   );
 }
@@ -160,7 +173,9 @@ export default function EditProvider() {
     const vocab = {};
     for (const field of LIST_FIELDS) {
       const sources = field.vocabularyFrom || [field.key];
-      vocab[field.key] = [...new Set((providers || []).flatMap((p) => sources.flatMap((s) => p[s])))];
+      vocab[field.key] = field.fixedOptions
+        ? field.fixedOptions
+        : [...new Set((providers || []).flatMap((p) => sources.flatMap((s) => p[s])))];
     }
     return vocab;
   }, [providers]);
@@ -211,6 +226,17 @@ export default function EditProvider() {
     }
   }
 
+  // Saved on its own, straight away: the upload has already happened by now, and
+  // tying it to "Save changes" would leave an orphaned file if that never got clicked.
+  async function savePhoto(url) {
+    await updateDoc(doc(db, "providers", id), {
+      photoUrl: url,
+      updatedAt: serverTimestamp(),
+      updatedBy: user.email || user.uid,
+    });
+    setProviders((list) => list.map((p) => (p.id === id ? { ...p, photoUrl: url } : p)));
+  }
+
   async function handleRemove() {
     setRemoveStatus("removing");
     try {
@@ -251,7 +277,7 @@ export default function EditProvider() {
               <div>
                 <h1 className="text-3xl font-bold text-gray-900">{provider.name}</h1>
                 <p className="text-sm text-gray-500 mt-1">
-                  The name sets the profile’s web address and photo, so it can’t be changed here.
+                  The name sets the profile’s web address, so it can’t be changed here.
                 </p>
               </div>
               <Link
@@ -282,6 +308,13 @@ export default function EditProvider() {
                 </span>
               </span>
             </label>
+
+            <ProviderPhotoEditor
+              providerId={id}
+              providerName={provider.name}
+              currentPhoto={providerPhoto(provider)}
+              onSave={savePhoto}
+            />
 
             <section className="bg-white rounded-2xl shadow-sm border border-gray-200 px-6 md:px-8 py-6 grid gap-5 sm:grid-cols-2">
               <TextInput id="license" label="License" value={form.license} onChange={setText("license")} />

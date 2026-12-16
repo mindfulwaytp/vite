@@ -4,9 +4,8 @@ import { IoMdVideocam } from 'react-icons/io';
 import { HiBuildingOffice2 } from 'react-icons/hi2';
 import { FaCalendarCheck, FaCalendarTimes } from 'react-icons/fa';
 import { TbReportSearch } from 'react-icons/tb';
-import { providerImages } from '../assets/images';
+import { providerPhoto } from '../assets/images';
 import { fetchProviders, seededProviders } from '../lib/providers';
-import defaultImage from '../assets/images/provider-example.avif';
 
 function slugify(text) {
   return text.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, '');
@@ -110,7 +109,7 @@ export default function ProviderProfile() {
           {/* Left: Photo */}
           <div className="md:w-1/3 bg-white p-6 flex flex-col items-center">
             <img
-              src={providerImages[provider.name] ?? defaultImage}
+              src={providerPhoto(provider)}
               alt={provider.name}
               className="w-[275px] h-[325px] rounded-2xl object-cover shadow-sm"
             />

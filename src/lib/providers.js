@@ -13,6 +13,7 @@ const LIST_FIELDS = [
   'location',
   'services',
   'gender',
+  'populations',
 ];
 
 export function parseProviderRow(row) {

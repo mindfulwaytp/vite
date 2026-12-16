@@ -23,6 +23,7 @@ const DEFAULT_SOCIAL_IMAGE = `${SITE_URL}/images/social-preview.jpg`;
 const STATIC_ROUTES = [
   '/',
   '/providers',
+  '/find-my-match',
   '/services/autism-adhd-assessments',
   '/specialties/autism-adhd-therapy',
   '/resources',
@@ -134,7 +135,7 @@ ${ogHtml}
 ${twHtml}${jsonLdHtml}`;
 }
 
-const FIRESTORE_ROUTES = ['/providers', '/rates-fees'];
+const FIRESTORE_ROUTES = ['/providers', '/find-my-match', '/rates-fees'];
 
 async function snapshotRoute(browser, baseUrl, route, template, options = {}) {
   const { bodyOnly = false } = options;

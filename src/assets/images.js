@@ -15,8 +15,8 @@ import michelle from './images/webp/michelleprofile.webp';
 import julia from './images/webp/juliaprofile.webp';
 import heley from './images/webp/heleyprofile.webp';
 import kristina from './images/webp/kristinaprofile.webp';
+import defaultImage from './images/provider-example.avif';
 
-// test
 
 export const providerImages = {
   'Ryne Evans': ryne,
@@ -37,4 +37,10 @@ export const providerImages = {
   'Julia Tauben': julia,
   'Heley Babrak': heley,
   'Kristina Smart': kristina
+}
+
+// The photo to show for a provider: one uploaded in the admin page wins, then the
+// photo bundled with the site under their name, then the placeholder.
+export function providerPhoto(provider) {
+  return provider?.photoUrl || providerImages[provider?.name] || defaultImage;
 }
