@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/snapshot-providers.js && vite build && node scripts/prerender-blog.js && node scripts/prerender-pages.js",
+    "build": "node scripts/snapshot-providers.js && node scripts/snapshot-jobs.js && vite build && node scripts/prerender-blog.js && node scripts/prerender-pages.js",
     "postinstall": "node node_modules/puppeteer/install.mjs || true",
     "lint": "eslint .",
     "preview": "vite preview",
     "import-providers": "node scripts/import-providers.js",
-    "snapshot-providers": "node scripts/snapshot-providers.js"
+    "snapshot-providers": "node scripts/snapshot-providers.js",
+    "snapshot-jobs": "node scripts/snapshot-jobs.js"
   },
   "dependencies": {
     "@tiptap/extension-image": "3.22.4",

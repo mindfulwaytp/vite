@@ -1,48 +1,26 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import employmentImage from '../../assets/employmentimage.avif'; // or whatever your file is named
+import employmentImage from '../../assets/employmentimage.avif';
+import SEO from '../../components/SEO';
+import { fetchJobBoard, seededJobBoard } from '../../lib/jobs';
 
 
-const jobListings = [
-  {
-    id: 'generalist-therapist',
-    title: 'Generalist Therapist',
-    location: 'Remote (WA) | U-Disctrict',
-    type: 'Part-Time or Full-Time',
-    summary: 'Provide affirming, trauma-informed therapy across a broad range of concerns — no specialty required.',
-  },
-  {
-    id: 'lgbtq-therapist',
-    title: 'LGBTQ+ Affirming Therapist',
-    location: 'Remote (WA) | U-Disctrict',
-    type: 'Part-Time or Full-Time',
-    summary: 'Provide compassionate, affirming care for LGBTQ+ clients across the lifespan.',
-  },
-  {
-    id: 'adhd-therapist',
-    title: 'ADHD & Autism Therapist and Evaluator',
-    location: 'Remote (WA) | U-Disctrict',
-    type: 'Part-Time or Full-Time',
-    summary: 'Provide specialized and neurodivergent-affirming therapy and evaluations for ADHD and Autism',
-    },
-  {
-    id: 'eating-disorder-therapist',
-    title: 'Eating Disorder Specialist',
-    location: 'Remote (WA) | U-Disctrict',
-    summary: 'Provide specialized and trauma-informed care for individuals with eating disorders.',
-    },
- {
-    id: 'internships',
-    title: 'Master Level Student Intern (Fall 2026 internship applications are full; we are accepting applications for Winter 2026 only at this time.)',
-    location: 'Remote (WA) | U-Disctrict',
-    summary: 'Masters-level student internship/practicum experience (CMHC/LMFT/MSW)',
-    },
-
-  // You can add more jobs here
-];
-
+// Listings are edited at /admin/jobs.
 function JobBoard() {
+  const [board, setBoard] = useState(seededJobBoard);
+
+  useEffect(() => {
+    fetchJobBoard()
+      .then(setBoard)
+      .catch((err) => console.warn('Showing saved job listings:', err.message));
+  }, []);
+
   return (
     <div className="px-4 py-12 max-w-6xl mx-auto">
+      <SEO
+        title="Join Our Team | Therapist Jobs & Internships in Seattle"
+        description="Therapist jobs and master's-level internships at Mindful Way Therapy, a queer-owned group practice in Seattle's University District. Remote across Washington or hybrid."
+      />
       {/* Hero Section */}
       <div className="text-center mb-12">
         <h1 className="text-3xl md:text-4xl text-sky-700 mb-6">Employment & Internship Opportunities</h1>
@@ -73,23 +51,27 @@ function JobBoard() {
       {/* Job Listings Section */}
       <div className="text-center mt-16">
         <h2 className="text-2xl  text-sky-700 mb-6 text-center">Current Employment and Internship Openings</h2>
-        <p className="italic text-lg md:text-xl text-gray-700 leading-relaxed max-w-5xl mx-auto mb-6">
-            Our Fall 2026 internship positions are full. We are accepting applications for Winter 2026 (For a December-January start and begin interviewing in September, 2026)
-        </p>
-        <div className="grid md:grid-cols-2 gap-6">
-          {jobListings.map((job) => (
-            <Link
-              key={job.id}
-              to={`/join-our-team/${job.id}`}
-              className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 hover:shadow-md transition"
-            >
-              <h3 className="text-xl  text-gray-800 mb-1">{job.title}</h3>
-              <p className="text-lg  text-sky-700 mb-1">{job.location}</p>
-              <p className="text-lg  text-sky-700 mb-2">{job.type}</p>
-              <p className="text-gray-700 text-lg">{job.summary}</p>
-            </Link>
-          ))}
-        </div>
+        {board.note && (
+          <p className="italic text-lg md:text-xl text-gray-700 leading-relaxed max-w-5xl mx-auto mb-6">{board.note}</p>
+        )}
+        {board.jobs.length === 0 ? (
+          <p className="text-lg text-gray-700">We don’t have any openings right now. Please check back soon.</p>
+        ) : (
+          <div className="grid md:grid-cols-2 gap-6">
+            {board.jobs.map((job) => (
+              <Link
+                key={job.id}
+                to={`/join-our-team/${job.id}`}
+                className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 hover:shadow-md transition"
+              >
+                <h3 className="text-xl  text-gray-800 mb-1">{job.title}</h3>
+                {job.location && <p className="text-lg  text-sky-700 mb-1">{job.location}</p>}
+                {job.type && <p className="text-lg  text-sky-700 mb-2">{job.type}</p>}
+                <p className="text-gray-700 text-lg">{job.summary}</p>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

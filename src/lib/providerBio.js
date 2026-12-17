@@ -10,11 +10,15 @@ import DOMPurify from 'dompurify';
 // How a bio looks on the profile page; the admin editor uses it too, so it previews exactly.
 export const BIO_CLASSES =
   'space-y-4 text-lg text-gray-700 leading-relaxed [&_a]:text-sky-700 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_strong]:font-semibold';
+// How a job description looks on its page (and in its editor).
+export const JOB_CLASSES = `${BIO_CLASSES} md:text-xl [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-sky-700 [&_h2]:!mt-8 [&_h2]:!mb-2`;
 
-const BIO_TAGS = ['p', 'br', 'strong', 'em', 'u', 'a', 'ul', 'ol', 'li'];
+export const BIO_TAGS = ['p', 'br', 'strong', 'em', 'u', 'a', 'ul', 'ol', 'li'];
+// Job descriptions also have section headings ("Benefits", "Salary Range").
+export const JOB_TAGS = [...BIO_TAGS, 'h2'];
 
 export function isHtmlBio(text) {
-  return /^\s*<(p|ul|ol)[\s>]/i.test(text || '');
+  return /^\s*<(p|ul|ol|h2)[\s>]/i.test(text || '');
 }
 
 function escapeHtml(text) {
@@ -32,9 +36,9 @@ function plainToHtml(text) {
 
 // Bios are written by admins, but they are still rendered as HTML on a public
 // page, so only formatting survives: no scripts, styles, images or event handlers.
-function sanitizeBio(html) {
+function sanitizeBio(html, tags = BIO_TAGS) {
   const clean = DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: BIO_TAGS,
+    ALLOWED_TAGS: tags,
     ALLOWED_ATTR: ['href'],
   });
   return (
@@ -47,16 +51,16 @@ function sanitizeBio(html) {
   );
 }
 
-/** Safe HTML for a bio in either shape. */
-export function bioToHtml(text) {
+/** Safe HTML for a bio in either shape. Pass JOB_TAGS for a job description. */
+export function bioToHtml(text, tags = BIO_TAGS) {
   if (!text) return '';
-  return isHtmlBio(text) ? sanitizeBio(text) : plainToHtml(text);
+  return isHtmlBio(text) ? sanitizeBio(text, tags) : plainToHtml(text);
 }
 
 /** The bio's words without markup, e.g. for a meta description. */
-export function bioToPlainText(text) {
+export function bioToPlainText(text, tags = BIO_TAGS) {
   if (!text) return '';
   if (!isHtmlBio(text)) return text.replace(/\s+/g, ' ').trim();
-  const doc = new DOMParser().parseFromString(sanitizeBio(text.replace(/<\/(p|li)>/g, '</$1> ')), 'text/html');
+  const doc = new DOMParser().parseFromString(sanitizeBio(text.replace(/<\/(p|li|h2)>/g, '</$1> '), tags), 'text/html');
   return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
 }

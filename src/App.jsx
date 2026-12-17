@@ -7,11 +7,7 @@ const ProviderProfile = lazy(() => import('./pages/ProviderProfile'));
 const ProviderDirectory = lazy(() => import('./pages/ProviderDirectory'));
 const FindMyMatch = lazy(() => import('./pages/FindMyMatch'));
 const JobBoard = lazy(() => import('./pages/join-our-team/index'));
-const GeneralistTherapistJob = lazy(() => import('./pages/join-our-team/generalist-therapist'));
-const LGBTQTherapistJob = lazy(() => import('./pages/join-our-team/lgbtq-therapist'));
-const ADHDTherapistJob = lazy(() => import('./pages/join-our-team/adhd-therapist'));
-const EatingDisorderJob = lazy(() => import('./pages/join-our-team/eating-disorder-therapist'));
-const Internships = lazy(() => import('./pages/join-our-team/internships'));
+const JobPosting = lazy(() => import('./pages/join-our-team/JobPosting'));
 import ScrollToTop from './components/ScrollToTop';
 const Contact = lazy(() => import('./pages/Contact'));
 const CategoryResourcePage = lazy(() => import('./pages/resources/CategoryResourcePage'));
@@ -49,6 +45,8 @@ const AdminSession = lazy(() => import('./components/AdminSession.jsx'));
 const AdminHome = lazy(() => import('./pages/admin/AdminHome.jsx'));
 const ManageProviders = lazy(() => import('./pages/admin/ManageProviders.jsx'));
 const EditProvider = lazy(() => import('./pages/admin/EditProvider.jsx'));
+const ManageJobs = lazy(() => import('./pages/admin/ManageJobs.jsx'));
+const EditJob = lazy(() => import('./pages/admin/EditJob.jsx'));
 
 function PublicLayout() {
   // Public pages only — /login sits outside this layout.
@@ -88,11 +86,7 @@ function App() {
         <Route path="/services/autism-adhd-assessments" element={<AssessmentsPage />} />
 
         <Route path="/join-our-team" element={<JobBoard />} />
-        <Route path="/join-our-team/generalist-therapist" element={<GeneralistTherapistJob />} />
-        <Route path="/join-our-team/lgbtq-therapist" element={<LGBTQTherapistJob />} />
-        <Route path="/join-our-team/adhd-therapist" element={<ADHDTherapistJob />} />
-        <Route path="/join-our-team/eating-disorder-therapist" element={<EatingDisorderJob />} />
-        <Route path="/join-our-team/internships" element={<Internships />} />
+        <Route path="/join-our-team/:slug" element={<JobPosting />} />
 
         <Route path="/contact" element={<Contact />} />
         <Route path="/contact/therapy" element={<TherapyForm />} />
@@ -139,6 +133,8 @@ function App() {
           <Route path="/admin" element={<AdminHome />} />
           <Route path="/admin/providers" element={<ManageProviders />} />
           <Route path="/admin/providers/:id" element={<EditProvider />} />
+          <Route path="/admin/jobs" element={<ManageJobs />} />
+          <Route path="/admin/jobs/:id" element={<EditJob />} />
           <Route path="/blog/new" element={<NewBlogPost />} />
           <Route path="/blog/edit/:id" element={<EditBlogPost />} />
         </Route>

@@ -46,11 +46,6 @@ const STATIC_ROUTES = [
   '/contact/evaluation',
   '/contact/adventuring-party',
   '/join-our-team',
-  '/join-our-team/generalist-therapist',
-  '/join-our-team/lgbtq-therapist',
-  '/join-our-team/adhd-therapist',
-  '/join-our-team/internships',
-  '/join-our-team/eating-disorder-therapist',
   '/policies',
   '/policies/my-health-my-data',
   '/policies/privacy',
@@ -146,7 +141,10 @@ async function snapshotRoute(browser, baseUrl, route, template, options = {}) {
   // Blog pages and anything showing provider data (fetchProviders) load from
   // Firestore, which holds a network connection open, so networkidle0 never fires.
   const usesFirestore =
-    bodyOnly || FIRESTORE_ROUTES.includes(route) || route.startsWith('/providers/');
+    bodyOnly ||
+    FIRESTORE_ROUTES.includes(route) ||
+    route.startsWith('/providers/') ||
+    route.startsWith('/join-our-team');
 
   try {
     if (usesFirestore) {
@@ -280,6 +278,17 @@ async function loadProviderRoutes() {
   }
 }
 
+// Job listings come from Firestore via the snapshot scripts/snapshot-jobs.js writes.
+async function loadJobRoutes() {
+  try {
+    const json = await fs.readFile(path.join(ROOT, 'src', 'data', 'jobs.json'), 'utf-8');
+    return (JSON.parse(json).jobs || []).map((job) => job?.id).filter(Boolean).map((id) => `/join-our-team/${id}`);
+  } catch (err) {
+    console.warn('[prerender-pages] Could not load jobs.json:', err.message);
+    return [];
+  }
+}
+
 // Blog pages are written by scripts/prerender-blog.js (head only, from Firestore).
 // Whatever it produced this build gets its body captured here.
 async function loadBlogRoutes() {
@@ -374,8 +383,11 @@ async function main() {
   console.log(`[prerender-pages] Preview server: ${baseUrl}`);
 
   const providerRoutes = await loadProviderRoutes();
-  const allRoutes = [...STATIC_ROUTES, ...providerRoutes];
-  console.log(`[prerender-pages] Pre-rendering ${allRoutes.length} routes (${STATIC_ROUTES.length} static + ${providerRoutes.length} provider)`);
+  const jobRoutes = await loadJobRoutes();
+  const allRoutes = [...STATIC_ROUTES, ...providerRoutes, ...jobRoutes];
+  console.log(
+    `[prerender-pages] Pre-rendering ${allRoutes.length} routes (${STATIC_ROUTES.length} static + ${providerRoutes.length} provider + ${jobRoutes.length} job)`
+  );
 
   console.log('[prerender-pages] Launching headless browser...');
   const browser = await puppeteer.launch({

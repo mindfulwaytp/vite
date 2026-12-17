@@ -1,7 +1,7 @@
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect } from "react";
-import { BIO_CLASSES, bioToHtml } from "../../lib/providerBio";
+import { BIO_CLASSES, BIO_TAGS, JOB_CLASSES, JOB_TAGS, bioToHtml } from "../../lib/providerBio";
 
 function ToolbarButton({ onClick, active, label, children }) {
   return (
@@ -22,15 +22,18 @@ function ToolbarButton({ onClick, active, label, children }) {
 }
 
 /**
- * Rich text editing for a provider bio. Only what a bio needs: paragraphs, bold,
- * italic, underline, lists and links. Reads either bio shape (see providerBio.js)
- * and reports HTML, or "" when empty.
+ * Rich text editing for a provider bio, or (with headings) a job description.
+ * Only what those need: paragraphs, bold, italic, underline, lists and links, plus
+ * section headings for jobs. Reads either bio shape (see providerBio.js) and
+ * reports HTML, or "" when empty.
  */
-export default function BioEditor({ id, value, onChange, labelledBy, describedBy }) {
+export default function BioEditor({ id, value, onChange, labelledBy, describedBy, headings = false }) {
+  const tags = headings ? JOB_TAGS : BIO_TAGS;
+  const toHtml = (text) => bioToHtml(text, tags);
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
-        heading: false,
+        heading: headings ? { levels: [2] } : false,
         blockquote: false,
         code: false,
         codeBlock: false,
@@ -44,7 +47,7 @@ export default function BioEditor({ id, value, onChange, labelledBy, describedBy
         },
       }),
     ],
-    content: bioToHtml(value),
+    content: toHtml(value),
     editorProps: {
       attributes: {
         id,
@@ -52,7 +55,7 @@ export default function BioEditor({ id, value, onChange, labelledBy, describedBy
         "aria-multiline": "true",
         ...(labelledBy && { "aria-labelledby": labelledBy }),
         ...(describedBy && { "aria-describedby": describedBy }),
-        class: `${BIO_CLASSES} min-h-[320px] px-4 py-3 focus:outline-none`,
+        class: `${headings ? JOB_CLASSES : BIO_CLASSES} min-h-[320px] px-4 py-3 focus:outline-none`,
       },
     },
     onUpdate: ({ editor }) => onChange(editor.isEmpty ? "" : editor.getHTML()),
@@ -62,9 +65,10 @@ export default function BioEditor({ id, value, onChange, labelledBy, describedBy
   useEffect(() => {
     if (!editor) return;
     const current = editor.isEmpty ? "" : editor.getHTML();
-    if ((value || "") !== current && bioToHtml(value) !== current) {
-      editor.commands.setContent(bioToHtml(value), { emitUpdate: false });
+    if ((value || "") !== current && toHtml(value) !== current) {
+      editor.commands.setContent(toHtml(value), { emitUpdate: false });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, editor]);
 
   if (!editor) return null;
@@ -91,7 +95,19 @@ export default function BioEditor({ id, value, onChange, labelledBy, describedBy
 
   return (
     <div className="mt-2 border border-gray-300 rounded-lg overflow-hidden bg-white focus-within:ring-2 focus-within:ring-sky-500">
-      <div role="toolbar" aria-label="Bio formatting" className="flex flex-wrap gap-1 p-2 border-b border-gray-200 bg-gray-50">
+      <div role="toolbar" aria-label="Formatting" className="flex flex-wrap gap-1 p-2 border-b border-gray-200 bg-gray-50">
+        {headings && (
+          <>
+            <ToolbarButton
+              label="Section heading"
+              onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+              active={editor.isActive("heading", { level: 2 })}
+            >
+              Heading
+            </ToolbarButton>
+            <span className="w-px bg-gray-300 mx-1" aria-hidden="true" />
+          </>
+        )}
         <ToolbarButton label="Bold" onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")}>
           <span className="font-bold">B</span>
         </ToolbarButton>

@@ -11,6 +11,11 @@ const SECTIONS = [
     title: "Providers",
     description: "Availability, profiles, and adding or removing providers.",
   },
+  {
+    to: "/admin/jobs",
+    title: "Jobs",
+    description: "Job listings and internships on Join Our Team.",
+  },
   { to: "/blog/new", title: "Write a blog post", description: "Start a new post or draft." },
   { to: "/blog", title: "Blog posts", description: "Edit existing posts and drafts." },
 ];
