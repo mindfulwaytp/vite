@@ -24,6 +24,20 @@ function Home() {
             Welcome to Mindful Way Therapy — compassionate, trauma-informed care for individuals,
             couples, and families, in person and by telehealth across Washington.
           </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-3 mt-6 mb-2">
+            <Link
+              to="/find-my-match"
+              className="bg-sky-700 hover:bg-sky-800 text-white font-semibold py-3 px-8 rounded-lg shadow transition"
+            >
+              Find my match
+            </Link>
+            <Link
+              to="/providers"
+              className="bg-white border border-sky-700 text-sky-800 hover:bg-sky-50 font-semibold py-3 px-8 rounded-lg shadow-sm transition"
+            >
+              Meet our providers
+            </Link>
+          </div>
         </div>
 
         <div className="md:w-1/2">

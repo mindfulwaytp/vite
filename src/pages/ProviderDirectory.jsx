@@ -8,6 +8,7 @@ import { HiBuildingOffice2 } from 'react-icons/hi2';
 import { providerPhoto } from '../assets/images';
 import { fetchProviders, seededProviders } from '../lib/providers';
 import { useAuthUser } from '../hooks/useAuthUser';
+import FindMyMatchCallout from '../components/FindMyMatchCallout';
 
 import '../Providers.css';
 
@@ -306,6 +307,11 @@ const ProvidersDirectory = () => {
         <br />
         <p className="italic mt-3">Availability updated this week ({formatAvailabilityDate()})</p>
       </h3>
+
+      <FindMyMatchCallout
+        text="Answer five quick questions instead of using the filters, and we'll suggest who may be a good fit."
+        className="max-w-3xl mx-auto mb-10"
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
         <div>

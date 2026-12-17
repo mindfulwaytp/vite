@@ -162,3 +162,64 @@ function joinList(items) {
   if (lower.length <= 1) return lower.join('');
   return `${lower.slice(0, -1).join(', ')} and ${lower[lower.length - 1]}`;
 }
+
+const WHO_PHRASE = {
+  me: 'see adults',
+  teen: 'see teens',
+  child: 'see children',
+  couple: 'see couples',
+  family: 'see families',
+  assessment: 'offer assessments',
+};
+
+/**
+ * When no one matching every answer has openings, says which answer is limiting
+ * things and which single change would turn up providers with openings.
+ * Only location and insurance are loosened: who therapy is for isn't the
+ * client's to change.
+ * @returns null when someone already has openings, else
+ *   { summary, options: [{ key, text, label, answers }] } (options may be empty)
+ */
+export function findAlternatives(providers, answers) {
+  const openCount = (a) => matchProviders(providers, a).available.length;
+  if (openCount(answers) > 0) return null;
+
+  const { who, insurance, location } = answers;
+  const options = [];
+
+  if (location === 'inperson' || location === 'telehealth') {
+    const other = location === 'inperson' ? 'telehealth' : 'inperson';
+    const n = openCount({ ...answers, location: other });
+    if (n > 0) {
+      options.push({
+        key: 'location',
+        text: `${countPhrase(n)} ${other === 'telehealth' ? 'by telehealth (online)' : 'in person in the U-District'}.`,
+        label: other === 'telehealth' ? 'Show online options' : 'Show in-person options',
+        answers: { ...answers, location: other },
+      });
+    }
+  }
+
+  const hasPlan = insurance && insurance !== INSURANCE_UNSURE && insurance !== 'Private Pay';
+  if (hasPlan) {
+    const n = openCount({ ...answers, insurance: 'Private Pay' });
+    if (n > 0) {
+      options.push({
+        key: 'insurance',
+        text: `${countPhrase(n)} if you pay out of pocket.`,
+        label: 'Show private-pay options',
+        answers: { ...answers, insurance: 'Private Pay' },
+      });
+    }
+  }
+
+  const where = location === 'inperson' ? ' in person' : location === 'telehealth' ? ' online' : '';
+  const plan = hasPlan ? ` and take ${insurance}` : '';
+  const summary = `None of our therapists who ${WHO_PHRASE[who] || 'match your answers'}${where}${plan} have openings right now.`;
+
+  return { summary, options };
+}
+
+function countPhrase(n) {
+  return n === 1 ? '1 therapist has openings' : `${n} therapists have openings`;
+}

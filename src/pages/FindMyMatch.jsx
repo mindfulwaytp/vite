@@ -11,6 +11,7 @@ import {
   GENDER_OPTIONS,
   INSURANCE_UNSURE,
   matchProviders,
+  findAlternatives,
 } from '../lib/matchProviders';
 
 // Answers live only in this component's state. They are deliberately kept out of
@@ -73,7 +74,7 @@ function FindMyMatch() {
   const isLast = step === STEPS.length - 1;
 
   const next = () => {
-    if (isLast) setResults(matchProviders(providers, answers));
+    if (isLast) setResults(computeResults(providers, answers));
     else setStep((s) => s + 1);
   };
 
@@ -110,6 +111,10 @@ function FindMyMatch() {
             headingRef={headingRef}
             onRestart={restart}
             onEdit={() => setResults(null)}
+            onTryAlternative={(option) => {
+              setAnswers(option.answers);
+              setResults({ ...computeResults(providers, option.answers), adjusted: option });
+            }}
           />
         ) : (
           <>
@@ -300,7 +305,21 @@ function RadioGroup({ name, options, value, onChange, columns = false }) {
   );
 }
 
-function Results({ results, answers, headingRef, onRestart, onEdit }) {
+function computeResults(providers, answers) {
+  return { ...matchProviders(providers, answers), alternatives: findAlternatives(providers, answers) };
+}
+
+// Shown after someone takes a suggestion, so the changed results make sense.
+function adjustedNote(option, previous) {
+  if (option.key === 'location') {
+    return option.answers.location === 'telehealth'
+      ? 'Showing online options instead of in person.'
+      : 'Showing in-person options instead of online.';
+  }
+  return `Showing private-pay options instead of ${previous.insurance}.`;
+}
+
+function Results({ results, answers, headingRef, onRestart, onEdit, onTryAlternative }) {
   const shown = results.available.slice(0, MAX_SHOWN);
   const waitlisted = results.waitlisted.slice(0, shown.length ? 2 : MAX_SHOWN);
   const contactPath = answers.who === 'assessment' ? '/contact/evaluation' : '/contact/therapy';
@@ -317,7 +336,55 @@ function Results({ results, answers, headingRef, onRestart, onEdit }) {
             ? "None of our providers match every answer right now, but our team can often still help, or point you to someone who can."
             : 'Based on your answers. The best way to know if someone is right for you is a conversation, and our team is happy to help you choose.'}
         </p>
+        {results.adjusted && (
+          <p className="mt-3 inline-block rounded-full bg-sky-50 border border-sky-200 px-4 py-1.5 text-sky-900">
+            {adjustedNote(results.adjusted, results.adjusted.from)}{' '}
+            <button type="button" onClick={onEdit} className="underline hover:text-sky-700">
+              Change answers
+            </button>
+          </p>
+        )}
       </header>
+
+      {results.alternatives && (
+        <section
+          aria-labelledby="alternatives-heading"
+          className="bg-amber-50 border border-amber-200 rounded-2xl px-6 py-5 mb-10"
+        >
+          <h2 id="alternatives-heading" className="text-xl text-gray-900">
+            {results.alternatives.summary}
+          </h2>
+          {results.alternatives.options.length > 0 ? (
+            <ul className="mt-3 space-y-3">
+              {results.alternatives.options.map((option) => (
+                <li key={option.key} className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                  <span className="text-gray-800">{option.text}</span>
+                  <button
+                    type="button"
+                    onClick={() => onTryAlternative({ ...option, from: answers })}
+                    className="self-start sm:self-auto shrink-0 rounded-lg border border-sky-700 bg-white text-sky-800 px-4 py-1.5 font-medium hover:bg-sky-50"
+                  >
+                    {option.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-gray-800">
+              Our team may still be able to help, or point you to someone who can.
+            </p>
+          )}
+          {results.alternatives.options.some((o) => o.key === 'insurance') && (
+            <p className="mt-3 text-gray-700">
+              Worried about cost?{' '}
+              <Link to="/affording-therapy" className="text-sky-800 underline">
+                See ways to make therapy affordable
+              </Link>
+              , including sliding-scale options.
+            </p>
+          )}
+        </section>
+      )}
 
       {shown.length > 0 && (
         <section aria-labelledby="open-heading" className="mb-10">
