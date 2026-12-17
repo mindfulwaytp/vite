@@ -5,6 +5,7 @@ import { HiBuildingOffice2 } from 'react-icons/hi2';
 import { FaCalendarCheck, FaCalendarTimes } from 'react-icons/fa';
 import { TbReportSearch } from 'react-icons/tb';
 import { providerPhoto } from '../assets/images';
+import { BIO_CLASSES, bioToHtml, bioToPlainText } from '../lib/providerBio';
 import { fetchProviders, seededProviders } from '../lib/providers';
 
 function slugify(text) {
@@ -64,7 +65,7 @@ export default function ProviderProfile() {
   // 2. Meta description (SEO)
   const description =
     provider.bioIntro ||
-    provider.bioBody?.slice(0, 155) ||
+    bioToPlainText(provider.bioBody).slice(0, 155) ||
     `Learn more about ${provider.name}, a therapist at Mindful Way Therapy.`;
 
   let meta = document.querySelector('meta[name="description"]');
@@ -214,20 +215,10 @@ export default function ProviderProfile() {
         }`}
       >
         {provider.bioIntro || provider.bioBody ? (
-          <div className="space-y-4 mt-4">
-
-            {provider.bioBody &&
-              provider.bioBody
-                .split(/\n\s*\n/)
-                .map((para, i) => (
-                  <p
-                    key={i}
-                    className="text-lg text-gray-700 leading-relaxed"
-                  >
-                    {para}
-                  </p>
-                ))}
-          </div>
+          <div
+            className={`mt-4 ${BIO_CLASSES}`}
+            dangerouslySetInnerHTML={{ __html: bioToHtml(provider.bioBody) }}
+          />
         ) : (
           <p className="text-base text-gray-500 italic mt-4">
             This provider’s bio is coming soon.

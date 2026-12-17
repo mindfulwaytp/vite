@@ -8,6 +8,7 @@ import { AVAILABILITY_OPTIONS, fetchProviders } from "../../lib/providers";
 import { POPULATIONS } from "../../lib/populations";
 import SEO from "../../components/SEO";
 import ProviderPhotoEditor from "../../components/admin/ProviderPhotoEditor";
+import BioEditor from "../../components/admin/BioEditor";
 import { providerPhoto } from "../../assets/images";
 
 const TEXT_FIELDS = ["license", "pronouns", "acceptingClients", "psychologyTodayLink", "bioIntro", "bioBody"];
@@ -363,16 +364,18 @@ export default function EditProvider() {
                 />
               </div>
               <div>
-                <label htmlFor="bioBody" className="block font-semibold text-gray-900">
+                <p id="bioBody-label" className="block font-semibold text-gray-900">
                   Bio
-                </label>
-                <p className="text-sm text-gray-500 mt-0.5">Leave a blank line between paragraphs.</p>
-                <textarea
+                </p>
+                <p id="bioBody-hint" className="text-sm text-gray-500 mt-0.5">
+                  Press Enter for a new paragraph. This is how it will look on the profile.
+                </p>
+                <BioEditor
                   id="bioBody"
-                  rows={16}
                   value={form.bioBody}
-                  onChange={setText("bioBody")}
-                  className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 leading-relaxed"
+                  onChange={set("bioBody")}
+                  labelledBy="bioBody-label"
+                  describedBy="bioBody-hint"
                 />
               </div>
             </section>
