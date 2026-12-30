@@ -46,6 +46,7 @@ const STATIC_ROUTES = [
   '/contact/evaluation',
   '/contact/adventuring-party',
   '/join-our-team',
+  '/clinical-supervision',
   '/policies',
   '/policies/my-health-my-data',
   '/policies/privacy',

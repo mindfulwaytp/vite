@@ -8,6 +8,7 @@ const ProviderDirectory = lazy(() => import('./pages/ProviderDirectory'));
 const FindMyMatch = lazy(() => import('./pages/FindMyMatch'));
 const JobBoard = lazy(() => import('./pages/join-our-team/index'));
 const JobPosting = lazy(() => import('./pages/join-our-team/JobPosting'));
+const ClinicalSupervision = lazy(() => import('./pages/ClinicalSupervision'));
 import ScrollToTop from './components/ScrollToTop';
 const Contact = lazy(() => import('./pages/Contact'));
 const CategoryResourcePage = lazy(() => import('./pages/resources/CategoryResourcePage'));
@@ -87,6 +88,7 @@ function App() {
 
         <Route path="/join-our-team" element={<JobBoard />} />
         <Route path="/join-our-team/:slug" element={<JobPosting />} />
+        <Route path="/clinical-supervision" element={<ClinicalSupervision />} />
 
         <Route path="/contact" element={<Contact />} />
         <Route path="/contact/therapy" element={<TherapyForm />} />

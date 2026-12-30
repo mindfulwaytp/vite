@@ -26,7 +26,14 @@ export default function Header() {
         { label: 'Neurodivergent Resources', path: '/resources' },
       ],
     },
-    { label: 'Join Our Team', path: '/join-our-team' },
+    {
+      label: 'For Clinicians',
+      path: '/join-our-team',
+      subMenu: [
+        { label: 'Jobs & Internships', path: '/join-our-team' },
+        { label: 'Clinical Supervision', path: '/clinical-supervision' },
+      ],
+    },
     { label: 'Blog', path: '/blog' },
     { label: 'Get Started', path: '/contact' },
     {
